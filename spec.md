@@ -20,14 +20,16 @@ A single-page web app (HTML/CSS/JS, no build, no installs) for a small clinic to
 - Do **not** change `test-tool.js`, `tests.html`, or the given tests T1–T8 in `tests.js`.
 
 ## API contract (logic.js) — do not deviate (tests rely on this)
-- `createClinic({ limit, tokens })` returns an object. Both optional.
+- `createClinic({ limit, tokens, nextToken })` returns an object. All optional.
   - Default `limit = 20` (normal).
   - `tokens` is saved/initial token data (shape below) when provided by the caller.
+  - `nextToken` is the saved next number to issue (a positive integer). When it is valid and greater than `max(existing token) + 1`, it is used; otherwise the next number is derived as `max(existing token) + 1` (or `1` when there are no tokens).
 - Returns:
   - `book({ name, phone }) -> { ok: true, token: number }` on success
   - `cancel(token) -> { ok: true }` on success
   - `callNext() -> { ok: true, token: number }` on success
   - `getTokens() -> Array<{ token:number, name:string, phone:string, status:"waiting"|"called"|"cancelled" }>`
+  - `getNextToken() -> number` — the next token number that would be issued (used by `ui.js` for persistence; the provided tests do not call it)
 - On refusal (or “nobody waiting” for `callNext`) return `{ ok: false, error: "clear message" }` and make **no changes** to state.
 
 ## Rules (R1–R7)
@@ -58,9 +60,9 @@ Default messages (use these unless you later change spec):
 
 ## Persistence (R7) — `ui.js` responsibility
 - Use a single `localStorage` key (e.g. `clinicTokensState`).
-- Store JSON containing at least the full token list and `nextToken` needed to preserve behavior (so new bookings continue numbering and history remains). Example shape: `{ nextToken: number, tokens: Array<{token,name,phone,status}> }`.
-- On load: if saved data exists and is valid, pass `tokens` (and optionally reconstruct state) into `createClinic({ limit: 20, tokens: ... })` (or the agreed shape). `limit` is not persisted by default (defaults to 20).
-- On every successful state change from user actions (book/cancel/callNext), persist the current state derived from `logic.js` results / `getTokens()` plus `nextToken` tracking as designed in `plan.md`.
+- Store JSON containing the full token list and `nextToken`: `{ nextToken: number, tokens: Array<{token,name,phone,status}> }`.
+- On load: if saved data exists and is valid, pass `tokens` and `nextToken` into `createClinic({ limit: 20, tokens: ..., nextToken: ... })`. `logic.js` validates `nextToken` (it must be a positive integer greater than the highest existing token) and falls back to deriving it otherwise. `limit` is not persisted by default (defaults to 20).
+- On every successful state change from user actions (book/cancel/callNext), persist `{ nextToken: getNextToken(), tokens: getTokens() }` from `logic.js`.
 
 ## UI expectations (minimal)
 - `index.html` provides: book form (name, phone, submit), control to call next, control to cancel by token number (input + button), a visible message area for clear messages, and a list/table of all tokens (show token, name, phone, status). Order of list: by token number ascending (recommended).

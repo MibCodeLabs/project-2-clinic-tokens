@@ -29,7 +29,7 @@
   function saveState() {
     try {
       var state = {
-        nextToken: computeNextToken(clinic.getTokens()),
+        nextToken: clinic.getNextToken(),
         tokens: clinic.getTokens()
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -37,17 +37,6 @@
       // If storage fails, the app still works for the current session.
       showMessage("Could not save data to this browser.", "error");
     }
-  }
-
-  function computeNextToken(tokens) {
-    var max = 0;
-    for (var i = 0; i < tokens.length; i++) {
-      var n = Number(tokens[i].token);
-      if (n > max) max = n;
-    }
-    // If we have a stored nextToken larger than max+1, prefer it when loading is handled;
-    // for saving, max+1 is sufficient because all issued tokens are present in tokens.
-    return max + 1;
   }
 
   function renderTokens() {
@@ -96,10 +85,8 @@
   function initClinic() {
     var saved = loadState();
     var tokens = saved && Array.isArray(saved.tokens) ? saved.tokens : [];
-    clinic = createClinic({ limit: DEFAULT_LIMIT, tokens: tokens });
-    // If saved nextToken is ahead of derived (shouldn't happen when all tokens stored),
-    // we ensure continuity by padding with a dummy cancelled placeholder? No - avoid guessing.
-    // The stored token list contains all records, so createClinic's max+1 is correct.
+    var nextToken = saved && typeof saved.nextToken === "number" ? saved.nextToken : undefined;
+    clinic = createClinic({ limit: DEFAULT_LIMIT, tokens: tokens, nextToken: nextToken });
   }
 
   function handleBook(event) {

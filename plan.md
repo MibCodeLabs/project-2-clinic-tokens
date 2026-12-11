@@ -12,11 +12,12 @@ Implement Project 2 to satisfy `spec.md` and pass the existing tests T1–T8 in 
   - Untouched: `test-tool.js`, `tests.html`, `tests.js` (given T1–T8).
 
 ## Data & state (logic.js)
-- Inside `createClinic({ limit = 20, tokens = [] })`:
+- Inside `createClinic({ limit = 20, tokens = [], nextToken })`:
   - Maintain `limit` (number).
   - Maintain an internal list of token records `{ token, name, phone, status }`.
-  - Maintain `nextToken` = (`max(existing token numbers) + 1`) if `tokens` provided and non-empty else `1` (so restored history keeps sequence).
+  - Derive `nextToken` = (`max(existing token numbers) + 1`) if `tokens` provided and non-empty else `1`; if the optional saved `nextToken` is a positive integer greater than that derived value, use the saved value (so a stored sequence ahead of the history is preserved).
 - `getTokens()` returns a shallow copy/list in a stable form (array of objects) representing current tokens (order not required by contract; UI may sort by token asc).
+- `getNextToken()` returns the current internal `nextToken` as a number (extra helper used by `ui.js` for persistence; not called by the given tests).
 - `book({ name, phone })`:
   - Validate trimmed `name` and trimmed `phone` non-empty; else `{ ok:false, error:"Name is required." }` or `"Phone is required."`.
   - If any record has `status === "waiting"` and same `phone` (exact string) => `{ ok:false, error:"This phone already has a waiting token." }`.
@@ -32,11 +33,11 @@ Implement Project 2 to satisfy `spec.md` and pass the existing tests T1–T8 in 
 
 ## Persistence (ui.js)
 - Key: `clinicTokensState` (JSON).
-- Payload idea: `{ nextToken, tokens }` where `tokens` is the array from `getTokens()`-equivalent saved state (or the internal list serialized). Ensure `nextToken` is preserved correctly on reload.
+- Payload: `{ nextToken, tokens }` where `nextToken = clinic.getNextToken()` and `tokens = clinic.getTokens()`.
 - Flow:
-  - On load: read `localStorage`, parse safely; if valid, initialize `createClinic({ limit: 20, tokens: parsed.tokens })` and restore `nextToken` behavior by passing reconstructed `tokens` that include all records (so `nextToken` becomes max+1) OR store `nextToken` separately and rebuild carefully. Preferred: store `{ nextToken, tokens }` and when restoring, set internal state to those `tokens` and `nextToken = stored.nextToken` (so sequence continues). (Plan must be consistent; implementer chooses concrete approach but must satisfy R1/R7/T6 behavior.)
-  - After any successful `book`/`cancel`/`callNext`, read latest state from `logic` (`getTokens()`) and the current `nextToken` (if tracked in `ui`) and save to `localStorage`.
-- `logic.js` stays free of storage/DOM.
+  - On load: read `localStorage`, parse safely; if valid, initialize `createClinic({ limit: 20, tokens: parsed.tokens, nextToken: parsed.nextToken })`. `logic.js` validates the saved `nextToken` and derives it if invalid.
+  - After any successful `book`/`cancel`/`callNext`, save `{ nextToken: clinic.getNextToken(), tokens: clinic.getTokens() }` to `localStorage`.
+- `logic.js` stays free of storage/DOM; `ui.js` never computes `nextToken` itself.
 
 ## UI flow (ui.js + index.html)
 - Render token list (sorted by token asc) with token, name, phone, status.

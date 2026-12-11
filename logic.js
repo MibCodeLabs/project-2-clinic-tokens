@@ -20,10 +20,24 @@ function createClinic(options) {
     }
   }
 
+  var savedNextToken = opts.nextToken;
+  if (
+    typeof savedNextToken === "number" &&
+    isFinite(savedNextToken) &&
+    Math.floor(savedNextToken) === savedNextToken &&
+    savedNextToken > nextToken
+  ) {
+    nextToken = savedNextToken;
+  }
+
   function getTokens() {
     return tokens.map(function (t) {
       return { token: t.token, name: t.name, phone: t.phone, status: t.status };
     });
+  }
+
+  function getNextToken() {
+    return nextToken;
   }
 
   function nonCancelledCount() {
@@ -112,6 +126,7 @@ function createClinic(options) {
     book: book,
     cancel: cancel,
     callNext: callNext,
-    getTokens: getTokens
+    getTokens: getTokens,
+    getNextToken: getNextToken
   };
 }
