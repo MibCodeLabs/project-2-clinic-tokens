@@ -1,8 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Clinic Tokens</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinic Tokens</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.4; }
+    h1 { margin-bottom: 0.25rem; }
+    .section { border: 1px solid #ccc; padding: 12px; margin: 12px 0; max-width: 720px; }
+    label { display: block; margin: 8px 0 4px; }
+    input { padding: 6px; width: 100%; max-width: 320px; box-sizing: border-box; }
+    button { padding: 8px 12px; margin-top: 10px; cursor: pointer; }
+    .row { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+    .row input { width: 160px; }
+    #message { min-height: 1.2em; padding: 8px; margin: 10px 0; max-width: 720px; border: 1px solid #ddd; background: #f9f9f9; }
+    #message.error { border-color: #d88; background: #fff5f5; color: #900; }
+    #message.success { border-color: #8c8; background: #f5fff5; color: #060; }
+    table { border-collapse: collapse; width: 100%; max-width: 720px; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+    th { background: #f2f2f2; }
+    .muted { color: #666; font-size: 0.95em; }
+  </style>
+</head>
 <body>
   <h1>Clinic Tokens</h1>
-  <p>Not built yet. Write the specs first.</p>
+  <p class="muted">Book a token, call the next patient, or cancel a waiting token. Data is saved in this browser.</p>
+
+  <div id="message" role="status" aria-live="polite"></div>
+
+  <div class="section">
+    <h2>Book a token</h2>
+    <form id="book-form">
+      <label for="name">Name</label>
+      <input id="name" name="name" type="text" autocomplete="name" required>
+      <label for="phone">Phone</label>
+      <input id="phone" name="phone" type="text" autocomplete="tel" required>
+      <div>
+        <button type="submit">Book token</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="section">
+    <h2>Call next patient</h2>
+    <p class="muted">Calls the lowest waiting token number.</p>
+    <button id="call-next-btn" type="button">Call next</button>
+  </div>
+
+  <div class="section">
+    <h2>Cancel a token</h2>
+    <div class="row">
+      <div>
+        <label for="cancel-token">Token number</label>
+        <input id="cancel-token" name="cancel-token" type="number" min="1" step="1" inputmode="numeric">
+      </div>
+      <div>
+        <button id="cancel-btn" type="button">Cancel token</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>All tokens</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Token</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="tokens-body">
+        <tr><td colspan="4" class="muted">No tokens yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>
