@@ -1,6 +1,36 @@
-# tasks.md: small steps in order
+# Tasks — Clinic Tokens (Project 2)
 
-Write 5 to 8 tasks. Each one needs its rule numbers and a check.
+Follow AGENTS.md: read `spec.md`, `plan.md`, `tasks.md` before work. Do **one task at a time** and stop after each task for review. Do **not** write app code until these three files are filled in (this file is part of that set). If something is unclear, ask—do not guess. If rules change, update `spec.md`, `plan.md`, `tasks.md` first.
 
-- [ ] Task 1 (R1): ... Check: ...
-- [ ] Task 2 (R_): ... Check: ...
+**Constraints reminders:** Only HTML/CSS/JS, no installs/build, normal script tags (no modules). `logic.js` = rules only (no DOM, no `localStorage`). `ui.js` = UI + `localStorage`. Do **not** change `test-tool.js`, `tests.html`, or the given tests T1–T8 in `tests.js`.
+
+## Tasks
+- [ ] **T0 — Specs/plans reviewed and approved**
+  - Check: `spec.md`, `plan.md`, `tasks.md` reflect Project 2 (Clinic Tokens), the API contract, R1–R7, and the defaults you approved. No app implementation started yet beyond these docs.
+
+- [ ] **T1 — Build `index.html` UI shell (no business logic yet)**
+  - Add a clear layout: Book form (name, phone), Call Next button, Cancel section (token number input + button), a message area, and a tokens list/table (columns: token, name, phone, status).
+  - Include script tags for `logic.js` and `ui.js` (normal tags). Do not add modules.
+  - Check: page loads without JS errors related to missing files once `ui.js` exists (or note placeholder). No test files changed.
+
+- [ ] **T2 — Implement `logic.js` (`createClinic`) to match contract**
+  - Implement `createClinic({ limit, tokens })` returning `{ book, cancel, callNext, getTokens }`.
+  - Enforce R1–R6 behaviors and validation/default messages as in `spec.md` (trimmed name/phone required; exact phone match for duplicate waiting; non-cancelled count vs limit; cancel only waiting; callNext lowest waiting token; refusals return `{ok:false,error:"..."}` with no state change).
+  - Check: logic has no DOM and no `localStorage` usage. Manually reason against T1–T8 scenarios.
+
+- [ ] **T3 — Implement `ui.js` (wiring + rendering + persistence)**
+  - Create `ui.js`. On load, read `localStorage` key (e.g. `clinicTokensState`), safely parse, initialize clinic state via `createClinic({ limit: 20, tokens: ... })` preserving numbering/history per `plan.md`.
+  - Wire Book/Call Next/Cancel actions to `logic.js`, show clear messages in the message area, re-render the token list (sorted by token asc), and persist state after successful changes.
+  - Check: refresh keeps data (R7). Refusals show clear messages and do not change list/state.
+
+- [ ] **T4 — Manual smoke test (before running automated tests)**
+  - Verify: first book -> token 1, second -> token 2 (R1). Duplicate waiting phone refused (R2). With limit set to 3 via test/setup path behavior matches T4 idea? Or at minimum test flow: book up to limit rules, cancel token 2 then next book gives token 4 (T6). Call next picks lowest waiting (T7). Call next when none gives clear message (T8).
+  - Check: no console errors; UI updates correctly.
+
+- [ ] **T5 — Run tests and confirm pass**
+  - Open `tests.html` in a browser. Confirm T1–T8 all pass.
+  - Check: `test-tool.js`, `tests.html`, and given T1–T8 in `tests.js` remain unchanged.
+
+- [ ] **T6 — Final review / cleanup**
+  - Review code against `AGENTS.md` and `spec.md` (no extra features, messages clear, files in correct places).
+  - Check: ready for commit/stage per your workflow (you decide commit message/timing).
