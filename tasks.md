@@ -5,8 +5,9 @@ Follow AGENTS.md: read `spec.md`, `plan.md`, `tasks.md` before work. Do **one ta
 **Constraints reminders:** Only HTML/CSS/JS, no installs/build, normal script tags (no modules). `logic.js` = rules only (no DOM, no `localStorage`). `ui.js` = UI + `localStorage`. Do **not** change `test-tool.js`, `tests.html`, or the given tests T1–T8 in `tests.js`.
 
 ## Tasks
-- [ ] **T0 — Specs/plans reviewed and approved**
+- [x] **T0 — Specs/plans reviewed and approved**
   - Check: `spec.md`, `plan.md`, `tasks.md` reflect Project 2 (Clinic Tokens), the API contract, R1–R7, and the defaults you approved. No app implementation started yet beyond these docs.
+  - **Done:** Approved by you after review; docs were later extended for `nextToken` persistence under T3b.
 
 - [x] **T1 — Build `index.html` UI shell (no business logic yet)**
   - Add a clear layout: Book form (name, phone), Call Next button, Cancel section (token number input + button), a message area, and a tokens list/table (columns: token, name, phone, status).
@@ -42,6 +43,7 @@ Follow AGENTS.md: read `spec.md`, `plan.md`, `tasks.md` before work. Do **one ta
   - Check: `test-tool.js`, `tests.html`, and given T1–T8 in `tests.js` remain unchanged.
   - **Done:** `tests.html` in browser reports **8 of 8 tests passed**; test files unchanged (`git diff` clean for them).
 
-- [ ] **T6 — Final review / cleanup**
+- [x] **T6 — Final review / cleanup**
   - Review code against `AGENTS.md` and `spec.md` (no extra features, messages clear, files in correct places).
   - Check: ready for commit/stage per your workflow (you decide commit message/timing).
+  - **Done:** branch `task/t6-final-review`. Reviewed `index.html`, `logic.js`, `ui.js`, docs: no extra features; `logic.js` has no DOM/`localStorage`; normal script tags only; messages clear; test files unchanged. Re-ran given tests: 8/8 in Node and `tests.html` in browser. Working tree clean before this docs-only status commit.
