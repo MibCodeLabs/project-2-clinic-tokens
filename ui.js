@@ -50,7 +50,7 @@
     if (tokens.length === 0) {
       var emptyRow = document.createElement("tr");
       var emptyCell = document.createElement("td");
-      emptyCell.colSpan = 4;
+      emptyCell.colSpan = 5;
       emptyCell.className = "muted";
       emptyCell.textContent = "No tokens yet.";
       emptyRow.appendChild(emptyCell);
@@ -59,26 +59,47 @@
     }
 
     for (var i = 0; i < tokens.length; i++) {
-      var t = tokens[i];
-      var tr = document.createElement("tr");
+      (function (t) {
+        var tr = document.createElement("tr");
 
-      var tdToken = document.createElement("td");
-      tdToken.textContent = String(t.token);
-      tr.appendChild(tdToken);
+        var tdToken = document.createElement("td");
+        tdToken.textContent = String(t.token);
+        tr.appendChild(tdToken);
 
-      var tdName = document.createElement("td");
-      tdName.textContent = t.name;
-      tr.appendChild(tdName);
+        var tdName = document.createElement("td");
+        tdName.textContent = t.name;
+        tr.appendChild(tdName);
 
-      var tdPhone = document.createElement("td");
-      tdPhone.textContent = t.phone;
-      tr.appendChild(tdPhone);
+        var tdPhone = document.createElement("td");
+        tdPhone.textContent = t.phone;
+        tr.appendChild(tdPhone);
 
-      var tdStatus = document.createElement("td");
-      tdStatus.textContent = t.status;
-      tr.appendChild(tdStatus);
+        var tdStatus = document.createElement("td");
+        var status = document.createElement("span");
+        status.className = "status status-" + t.status;
+        status.textContent = t.status;
+        tdStatus.appendChild(status);
+        tr.appendChild(tdStatus);
 
-      tbody.appendChild(tr);
+        var tdAction = document.createElement("td");
+        tdAction.className = "action-cell";
+        if (t.status === "waiting") {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-small";
+          btn.textContent = "Call early";
+          btn.addEventListener("click", function () {
+            handleCallEarly(t.token);
+          });
+          tdAction.appendChild(btn);
+        } else {
+          tdAction.className = "action-cell muted";
+          tdAction.textContent = "-";
+        }
+        tr.appendChild(tdAction);
+
+        tbody.appendChild(tr);
+      })(tokens[i]);
     }
   }
 
@@ -121,6 +142,19 @@
 
     saveState();
     showMessage("Now calling token " + result.token + ".", "success");
+    renderTokens();
+  }
+
+  function handleCallEarly(tokenNumber) {
+    var result = clinic.callToken(tokenNumber);
+    if (!result.ok) {
+      showMessage(result.error, "error");
+      renderTokens();
+      return;
+    }
+
+    saveState();
+    showMessage("Called token " + result.token + " early.", "success");
     renderTokens();
   }
 

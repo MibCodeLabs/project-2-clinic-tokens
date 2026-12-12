@@ -53,12 +53,16 @@ function createClinic(options) {
     var name = String(data.name == null ? "" : data.name).trim();
     var phone = String(data.phone == null ? "" : data.phone);
     var phoneTrimmed = phone.trim();
+    var phoneFormat = /^[0-9+\-\s()]*\d[0-9+\-\s()]*$/;
 
     if (!name) {
       return { ok: false, error: "Name is required." };
     }
     if (!phoneTrimmed) {
       return { ok: false, error: "Phone is required." };
+    }
+    if (!phoneFormat.test(phoneTrimmed)) {
+      return { ok: false, error: "Phone must contain only digits, spaces, +, -, or parentheses." };
     }
 
     for (var i = 0; i < tokens.length; i++) {
@@ -122,10 +126,31 @@ function createClinic(options) {
     return { ok: true, token: next.token };
   }
 
+  function callToken(tokenNumber) {
+    var target = null;
+    for (var i = 0; i < tokens.length; i++) {
+      if (tokens[i].token === tokenNumber) {
+        target = tokens[i];
+        break;
+      }
+    }
+
+    if (!target) {
+      return { ok: false, error: "Token not found." };
+    }
+    if (target.status !== "waiting") {
+      return { ok: false, error: "Only waiting tokens can be called early." };
+    }
+
+    target.status = "called";
+    return { ok: true, token: target.token };
+  }
+
   return {
     book: book,
     cancel: cancel,
     callNext: callNext,
+    callToken: callToken,
     getTokens: getTokens,
     getNextToken: getNextToken
   };
