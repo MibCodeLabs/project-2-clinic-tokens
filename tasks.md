@@ -47,3 +47,18 @@ Follow AGENTS.md: read `spec.md`, `plan.md`, `tasks.md` before work. Do **one ta
   - Review code against `AGENTS.md` and `spec.md` (no extra features, messages clear, files in correct places).
   - Check: ready for commit/stage per your workflow (you decide commit message/timing).
   - **Done:** branch `task/t6-final-review`. Reviewed `index.html`, `logic.js`, `ui.js`, docs: no extra features; `logic.js` has no DOM/`localStorage`; normal script tags only; messages clear; test files unchanged. Re-ran given tests: 8/8 in Node and `tests.html` in browser. Working tree clean before this docs-only status commit.
+
+## Step 5 — Client change (R8)
+
+- [x] **T7 — Update specs/docs for R8 (before code)**
+  - Add R8 to `spec.md` (rule, API contract for `callToken`, messages, UI/persistence notes, change log).
+  - Update `plan.md` (logic/UI/persistence flow + Step 5 plan).
+  - Update `tasks.md` (this task list).
+  - Update `AGENTS.md` function list to include `callToken(token)` (contract extension documented in spec first).
+  - Check: docs agree on R8 behavior and no app code changed yet for R8.
+
+- [x] **T8 — Add R8 tests (T9, T10) then implement**
+  - Add T9/T10 at bottom of `tests.js` (do not touch T1–T8). One test checks the core early-call case; one checks a refusal/special case where nothing changes.
+  - Implement `callToken(token)` in `logic.js` (rules only).
+  - Add per-waiting-token “Call early” button in `ui.js`/`index.html`; show clear messages; persist after success. Keep UI changes small.
+  - Check: T1–T10 pass (Node VM run: 10/10). Manual UI smoke still recommended in browser (`tests.html` + main page).
